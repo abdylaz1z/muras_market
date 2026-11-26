@@ -19,11 +19,7 @@ if not SECRET_KEY:
     else:
         raise RuntimeError('DJANGO_SECRET_KEY environment variable is required when DEBUG is False.')
 
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
-    if host.strip()
-]
+ALLOWED_HOSTS = ['.vercel.app', 'localhost', '127.0.0.1']
 
 
 INSTALLED_APPS = [
