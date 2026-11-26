@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Мастер-классы — Мурас Market{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Передача навыков</span>
+        <h1 class="section-title">Мастер-классы</h1>
+        <p style="color:var(--text-muted); margin:0;">Освойте традиционные ремёсла вместе с мастерами.</p>
+      </div>
+    </div>
+    {% if workshops %}
+      <div class="grid-3">
+        {% for workshop in workshops %}
+          <article class="card card-hover fade-in" id="workshop-{{ workshop.pk }}">
+            <a href="{% url 'heritage:workshop_detail' workshop.pk %}" class="card-media">
+              {% if workshop.image %}<img src="{{ workshop.image.url }}" alt="{{ workshop.title }}">
+              {% else %}<div class="media-placeholder"><span>Мастер-класс</span><span>{{ workshop.date|date:"d.m.Y" }}</span></div>{% endif %}
+              <span class="card-tag">{{ workshop.date|date:"d.m.Y H:i" }}</span>
+            </a>
+            <div class="card-body">
+              <div class="product-meta">Ведущий: {{ workshop.instructor_name }}</div>
+              <h2 style="font-size:1.4rem;"><a href="{% url 'heritage:workshop_detail' workshop.pk %}">{{ workshop.title }}</a></h2>
+              <p style="color:var(--text-muted);">{{ workshop.description|truncatewords:22 }}</p>
+              <p class="product-meta">{{ workshop.location }} · {{ workshop.duration_hours }} ч. · {% if workshop.price %}{{ workshop.price }} KGS{% else %}Бесплатно{% endif %}</p>
+              <p class="product-meta">Свободно мест: {{ workshop.seats_left }}</p>
+              <a class="btn btn-primary btn-sm" href="{% url 'heritage:workshop_detail' workshop.pk %}">Подробнее и записаться</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">Расписание мастер-классов скоро обновится.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.title }} — Мурас Market{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container fade-in">
+    <nav class="breadcrumb" aria-label="Хлебные крошки">
+      <a href="{% url 'marketplace:home' %}">Главная</a>
+      <span>/</span>
+      <a href="{% url 'marketplace:product_list' %}">Каталог</a>
+      <span>/</span>
+      <a href="{% url 'marketplace:product_list' %}?category={{ product.category.slug|urlencode }}">{{ product.category.name }}</a>
+      <span>/</span>
+      <span>{{ product.title }}</span>
+    </nav>
+
+    <div class="product-detail-grid">
+      <!-- Photos & Gallery -->
+      <div>
+        <div class="gallery-main">
+          {% if product.image %}
+            <img id="productMainImage" src="{{ product.image.url }}" alt="{{ product.title }}">
+          {% elif gallery %}
+            <img id="productMainImage" src="{{ gallery.0.image.url }}" alt="{{ product.title }}">
+          {% else %}
+            <div class="media-placeholder">
+              <svg width="56" height="56" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2L16 8L22 12L16 16L12 22L8 16L2 12L8 8L12 2Z" stroke="#C7A66A" stroke-width="1.6"/>
+                <circle cx="12" cy="12" r="3" fill="#173C32"/>
+              </svg>
+              <span style="font-weight:600;">{{ product.category.name }}</span>
+            </div>
+          {% endif %}
+        </div>
+
+        {% if product.image and gallery %}
+          <div class="gallery-thumbs">
+            <button type="button" class="gallery-thumb is-active" data-image-src="{{ product.image.url }}">
+              <img src="{{ product.image.url }}" alt="{{ product.title }}">
+            </button>
+            {% for item in gallery %}
+              <button type="button" class="gallery-thumb" data-image-src="{{ item.image.url }}">
+                <img src="{{ item.image.url }}" alt="{{ item.alt_text|default:product.title }}">
+              </button>
+            {% endfor %}
+          </div>
+        {% elif gallery|length > 1 %}
+          <div class="gallery-thumbs">
+            {% for item in gallery %}
+              <button type="button" class="gallery-thumb {% if forloop.first %}is-active{% endif %}" data-image-src="{{ item.image.url }}">
+                <img src="{{ item.image.url }}" alt="{{ item.alt_text|default:product.title }}">
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Product Info -->
+      <div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+          <a href="{% url 'marketplace:product_list' %}?category={{ product.category.slug|urlencode }}" class="badge badge-verified">
+            {{ product.category.name }}
+          </a>
+          {% if not product.is_active %}
+            <span class="badge badge-pending">Скрыт из каталога</span>
+          {% endif %}
+        </div>
+
+        <h1 style="font-size:clamp(1.9rem, 3.2vw, 2.6rem); margin-bottom:10px;">
+          {{ product.title }}
+        </h1>
+
+        <div class="product-price" style="font-size:2rem; margin-bottom:16px;">
+          {{ product.price }} KGS
+        </div>
+
+        <p style="font-size:1rem; color:var(--text-main); margin-bottom:18px;">
+          {{ product.description|linebreaksbr }}
+        </p>
+
+        <div class="product-specs">
+          <div class="spec-item">
+            <span class="spec-label">Мастер</span>
+            {% if artisan_profile %}
+              <a href="{% url 'accounts:artisan_detail' artisan_profile.id %}" class="spec-value">
+                {{ artisan_profile.get_display_name }} →
+              </a>
+            {% else %}
+              <span class="spec-value">{{ product.artisan.get_full_name|default:product.artisan.username }}</span>
+            {% endif %}
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Регион изготовления</span>
+            <span class="spec-value">{{ product.region }}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Категория</span>
+            <span class="spec-value">{{ product.category.name }}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Материалы</span>
+            <span class="spec-value">{{ product.materials|default:"Традиционные натуральные материалы" }}</span>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
+          <a href="/orders/?product={{ product.id }}" class="btn btn-primary" style="flex:1; min-width:220px;">
+            Заказать изделие
+          </a>
+          {% if artisan_profile %}
+            <a href="{% url 'accounts:artisan_detail' artisan_profile.id %}" class="btn btn-outline">
+              Страница мастера
+            </a>
+          {% endif %}
+        </div>
+
+        {% if user.is_authenticated and user == product.artisan %}
+          <div style="display:flex; gap:10px; margin-bottom:24px;">
+            <a href="/products/{{ product.id }}/edit/" class="btn btn-gold btn-sm">Редактировать товар</a>
+            <a href="/products/{{ product.id }}/delete/" class="btn btn-danger btn-sm">Удалить товар</a>
+          </div>
+        {% endif %}
+
+        <div class="cultural-story-box">
+          <span class="section-kicker" style="margin-bottom:4px;">Наследие и смысл</span>
+          <h2 style="font-size:1.45rem; margin-bottom:8px;">Культурная история изделия</h2>
+          <p style="margin:0; color:var(--text-main);">
+            {{ product.cultural_history|linebreaksbr }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    {% if related_products %}
+      <div class="ornament-divider" style="margin:48px 0 36px;"></div>
+      <div>
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Из этой же категории</span>
+            <h2 class="section-title">Похожие изделия</h2>
+          </div>
+          <a href="{% url 'marketplace:product_list' %}?category={{ product.category.slug|urlencode }}" class="btn btn-outline btn-sm">
+            Все в категории →
+          </a>
+        </div>
+        <div class="grid-3">
+          {% for rel in related_products %}
+            {% include 'marketplace/_product_card.html' with product=rel %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

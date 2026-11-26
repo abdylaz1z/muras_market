@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}Заказы — Мурас Market{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container fade-in">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Оформление без онлайн-оплаты</span>
+        <h1 class="section-title">Заказы изделий</h1>
+        <p style="color:var(--text-muted); margin:0;">
+          Оформите заявку на понравившееся изделие — мастер свяжется с вами для согласования доставки и оплаты.
+        </p>
+      </div>
+      <a href="{% url 'marketplace:product_list' %}" class="btn btn-outline btn-sm">В каталог</a>
+    </div>
+
+    <div class="dashboard-grid" style="grid-template-columns: 420px 1fr;">
+      <!-- Order Creation Form -->
+      <div class="card">
+        <div class="card-body" style="padding:28px;">
+          <h2 style="font-size:1.55rem; margin-bottom:14px;">Оформить заказ</h2>
+
+          {% if selected_product %}
+            <div style="padding:14px; background:var(--bg-beige); border-radius:var(--radius-sm); margin-bottom:18px; border:1px solid var(--border-soft);">
+              <div style="font-size:0.8rem; color:var(--text-muted);">{{ selected_product.category.name }}</div>
+              <strong>{{ selected_product.title }}</strong>
+              <div style="color:var(--green-deep); font-weight:700; margin-top:4px;">{{ selected_product.price }} KGS / шт.</div>
+            </div>
+          {% endif %}
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+              <div class="alert alert-error" style="margin-bottom:14px;">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            {% for field in form %}
+              <div class="form-group">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="form-error">{{ field.errors }}</div>{% endif %}
+              </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary" style="width:100%;">
+              Подтвердить заказ
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- User's Orders / Artisan Incoming Orders -->
+      <div style="display:grid; gap:24px;">
+        {% if user.is_authenticated %}
+          {% if user.is_artisan or user.is_admin_role %}
+            <div class="card">
+              <div class="card-body">
+                <h2 style="font-size:1.5rem; margin-bottom:14px;">
+                  {% if user.is_admin_role %}Все заказы платформы{% else %}Входящие заказы на мои изделия{% endif %}
+                </h2>
+                {% if artisan_orders %}
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>№</th>
+                          <th>Изделие</th>
+                          <th>Покупатель</th>
+                          <th>Контакты и адрес</th>
+                          <th>Кол-во</th>
+                          <th>Сумма</th>
+                          <th>Статус</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for order in artisan_orders %}
+                          <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>
+                              <a href="{% url 'marketplace:product_detail' order.product.id %}">
+                                <strong>{{ order.product.title }}</strong>
+                              </a>
+                            </td>
+                            <td>{{ order.customer_name }}</td>
+                            <td>
+                              <div>{{ order.phone }}</div>
+                              <small style="color:var(--text-muted);">{{ order.address }}</small>
+                            </td>
+                            <td>{{ order.quantity }}</td>
+                            <td><strong>{{ order.total_price }} KGS</strong></td>
+                            <td>
+                              <form method="post" action="{% url 'marketplace:order_status_update' order.id %}" style="display:flex; gap:6px; align-items:center;">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="/orders/">
+                                <select name="status" class="form-select" style="padding:5px 8px; font-size:0.84rem; min-width:130px;">
+                                  {% for val, label in status_choices %}
+                                    <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>
+                                  {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-outline btn-sm">ОК</button>
+                              </form>
+                            </td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                {% else %}
+                  <p style="color:var(--text-muted); margin:0;">Входящих заказов пока нет.</p>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="card">
+            <div class="card-body">
+              <h2 style="font-size:1.5rem; margin-bottom:14px;">Мои оформленные заказы</h2>
+              {% if buyer_orders %}
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>№</th>
+                        <th>Изделие</th>
+                        <th>Адрес</th>
+                        <th>Кол-во</th>
+                        <th>Итого</th>
+                        <th>Статус</th>
+                        <th>Дата</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for order in buyer_orders %}
+                        <tr>
+                          <td>#{{ order.id }}</td>
+                          <td>
+                            <a href="{% url 'marketplace:product_detail' order.product.id %}">
+                              <strong>{{ order.product.title }}</strong>
+                            </a>
+                          </td>
+                          <td>{{ order.address }}</td>
+                          <td>{{ order.quantity }}</td>
+                          <td><strong>{{ order.total_price }} KGS</strong></td>
+                          <td>
+                            <span class="badge badge-status-{{ order.status }}">
+                              {{ order.get_status_display }}
+                            </span>
+                          </td>
+                          <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% else %}
+                <p style="color:var(--text-muted); margin:0;">Вы ещё не оформляли заказы.</p>
+              {% endif %}
+            </div>
+          </div>
+        {% else %}
+          <div class="card">
+            <div class="card-body" style="padding:28px;">
+              <h2 style="font-size:1.5rem; margin-bottom:10px;">Отслеживание статусов заказов</h2>
+              <p style="color:var(--text-muted); margin-bottom:16px;">
+                Вы можете оформить заказ без регистрации, либо войти в личный кабинет, чтобы просматривать историю и статусы ваших заказов.
+              </p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm">Войти</a>
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Регистрация</a>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

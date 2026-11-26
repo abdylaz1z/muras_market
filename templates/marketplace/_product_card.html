@@ -1,0 +1,32 @@
+<article class="card card-hover fade-in" style="display:flex; flex-direction:column;">
+  <a href="/products/{{ product.id }}/" class="card-media">
+    {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.title }}">
+    {% else %}
+      <div class="media-placeholder">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2L16 8L22 12L16 16L12 22L8 16L2 12L8 8L12 2Z" stroke="#C7A66A" stroke-width="1.6"/>
+          <circle cx="12" cy="12" r="3" fill="#173C32"/>
+        </svg>
+        <span style="font-size:0.85rem; font-weight:600;">{{ product.category.name }}</span>
+      </div>
+    {% endif %}
+    <span class="card-tag">{{ product.category.name }}</span>
+  </a>
+
+  <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
+    <div class="product-meta">
+      {{ product.region }} · {{ product.artisan.artisan_profile.get_display_name }}
+    </div>
+    <h3 style="font-size:1.35rem; margin-bottom:8px;">
+      <a href="/products/{{ product.id }}/">{{ product.title }}</a>
+    </h3>
+    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px; flex:1;">
+      {{ product.description|truncatewords:16 }}
+    </p>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:12px; border-top:1px solid var(--border-soft);">
+      <span class="product-price">{{ product.price }} KGS</span>
+      <a href="/products/{{ product.id }}/" class="btn btn-outline btn-sm">Подробнее</a>
+    </div>
+  </div>
+</article>

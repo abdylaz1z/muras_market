@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Личный кабинет покупателя — Мурас Market{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container fade-in">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Личный кабинет</span>
+        <h1 class="section-title">Здравствуйте, {{ user.get_full_name|default:user.username }}</h1>
+        <span class="badge badge-verified">{{ user.get_role_display }}</span>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        {% if user.is_admin_role %}
+          <a href="/admin/" class="btn btn-gold">Панель администратора</a>
+        {% endif %}
+        <a href="/products/" class="btn btn-outline">Перейти в каталог</a>
+      </div>
+    </div>
+
+    {% if user.is_admin_role and pending_artisans_count %}
+      <div class="alert alert-warning" style="margin-bottom:24px;">
+        Ожидают подтверждения мастеров: <strong>{{ pending_artisans_count }}</strong>.
+        <a href="/admin/accounts/artisanprofile/" style="font-weight:600; text-decoration:underline;">Перейти к проверке →</a>
+      </div>
+    {% endif %}
+
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="card-body">
+          <h2 style="font-size:1.5rem; margin-bottom:16px;">Профиль</h2>
+          <form method="post">
+            {% csrf_token %}
+            {% for field in user_form %}
+              <div class="form-group">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="form-error">{{ field.errors }}</div>{% endif %}
+              </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary" style="width:100%;">Сохранить профиль</button>
+          </form>
+        </div>
+      </div>
+
+      <div style="display:grid; gap:24px;">
+        <div class="stat-strip">
+          <div class="stat-box">
+            <div class="stat-num">{{ orders|length }}</div>
+            <div class="stat-label">Мои заказы</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">{{ workshop_registrations|length }}</div>
+            <div class="stat-label">Записи на мастер-классы</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">{{ user.date_joined|date:"d.m.Y" }}</div>
+            <div class="stat-label">С нами с</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <h2 style="font-size:1.5rem; margin-bottom:14px;">Мои заказы</h2>
+            {% if orders %}
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>№</th>
+                      <th>Изделие</th>
+                      <th>Кол-во</th>
+                      <th>Сумма</th>
+                      <th>Статус</th>
+                      <th>Дата</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for order in orders %}
+                      <tr>
+                        <td>#{{ order.id }}</td>
+                        <td><a href="/products/{{ order.product.id }}/">{{ order.product.title }}</a></td>
+                        <td>{{ order.quantity }}</td>
+                        <td><strong>{{ order.total_price }} KGS</strong></td>
+                        <td>
+                          <span class="badge badge-status-{{ order.status }}">
+                            {{ order.get_status_display }}
+                          </span>
+                        </td>
+                        <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <p style="color:var(--text-muted); margin:0;">
+                У вас пока нет оформленных заказов. Изучите изделия наших мастеров в каталоге.
+              </p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <h2 style="font-size:1.5rem; margin-bottom:14px;">Заявки на мастер-классы</h2>
+            {% if workshop_registrations %}
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Мастер-класс</th>
+                      <th>Дата занятия</th>
+                      <th>Место</th>
+                      <th>Дата заявки</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for reg in workshop_registrations %}
+                      <tr>
+                        <td>{{ reg.workshop.title }}</td>
+                        <td>{{ reg.workshop.date|date:"d.m.Y H:i" }}</td>
+                        <td>{{ reg.workshop.location }}</td>
+                        <td>{{ reg.created_at|date:"d.m.Y" }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <p style="color:var(--text-muted); margin:0;">
+                Вы ещё не записывались на мастер-классы.
+              </p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

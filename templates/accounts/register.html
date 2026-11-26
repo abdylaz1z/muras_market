@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация — Мурас Market{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="auth-wrapper card fade-in">
+      <div class="card-body" style="padding:36px;">
+        <span class="section-kicker">Присоединиться к платформе</span>
+        <h1 style="font-size:2.1rem; margin-bottom:8px;">Регистрация в Мурас Market</h1>
+        <p style="color:var(--text-muted); margin-bottom:24px;">
+          Выберите формат участия: покупательский аккаунт или профиль кыргызского мастера.
+        </p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-error" style="margin-bottom:16px;">
+              {{ form.non_field_errors }}
+            </div>
+          {% endif %}
+
+          <div class="form-group">
+            <label class="form-label">{{ form.role.label }}</label>
+            <div style="display:grid; gap:10px; padding:12px; background:var(--bg-beige); border-radius:var(--radius-sm);">
+              {% for radio in form.role %}
+                <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-size:0.93rem;">
+                  {{ radio.tag }}
+                  <span>{{ radio.choice_label }}</span>
+                </label>
+              {% endfor %}
+            </div>
+            {% if form.role.errors %}<div class="form-error">{{ form.role.errors }}</div>{% endif %}
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="{{ form.first_name.id_for_label }}">Имя *</label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}<div class="form-error">{{ form.first_name.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="{{ form.last_name.id_for_label }}">Фамилия</label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}<div class="form-error">{{ form.last_name.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="{{ form.username.id_for_label }}">Логин *</label>
+              {{ form.username }}
+              {% if form.username.errors %}<div class="form-error">{{ form.username.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="{{ form.phone.id_for_label }}">Телефон</label>
+              {{ form.phone }}
+              {% if form.phone.errors %}<div class="form-error">{{ form.phone.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="{{ form.email.id_for_label }}">Email *</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="form-error">{{ form.email.errors }}</div>{% endif %}
+          </div>
+
+          <div id="artisanFields" style="display:none; padding:16px; background:var(--bg-beige); border-radius:var(--radius-sm); margin-bottom:18px; border:1px solid var(--border-soft);">
+            <h3 style="font-size:1.25rem; margin-bottom:12px;">Данные мастерской</h3>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="{{ form.region.id_for_label }}">Регион</label>
+                {{ form.region }}
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="{{ form.specialization.id_for_label }}">Специализация</label>
+                {{ form.specialization }}
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="{{ form.bio.id_for_label }}">О ремесле и традициях</label>
+              {{ form.bio }}
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="{{ form.password1.id_for_label }}">Пароль *</label>
+              {{ form.password1 }}
+              {% if form.password1.errors %}<div class="form-error">{{ form.password1.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="{{ form.password2.id_for_label }}">Подтверждение пароля *</label>
+              {{ form.password2 }}
+              {% if form.password2.errors %}<div class="form-error">{{ form.password2.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">
+            Создать аккаунт
+          </button>
+        </form>
+
+        <p style="text-align:center; margin-top:20px; font-size:0.92rem; color:var(--text-muted);">
+          Уже зарегистрированы? <a href="{% url 'accounts:login' %}" style="font-weight:600;">Войти</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

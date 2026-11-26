@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Каталог изделий — Мурас Market{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container fade-in">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Маркетплейс ремёсел</span>
+        <h1 class="section-title">Каталог национальных изделий</h1>
+        <p style="color:var(--text-muted); margin:0;">
+          Найдено изделий: <strong>{{ total_count }}</strong>
+          {% if active_category %} · Категория: <strong>{{ active_category.name }}</strong>{% endif %}
+          {% if query %} · По запросу: «{{ query }}»{% endif %}
+        </p>
+      </div>
+    </div>
+
+    {% if categories %}
+      <div class="category-pills">
+        <a href="{% url 'marketplace:product_list' %}{% if query or sort != 'newest' %}?q={{ query|urlencode }}&sort={{ sort|urlencode }}{% endif %}"
+           class="pill {% if not active_category %}is-active{% endif %}">
+          Все категории
+        </a>
+        {% for cat in categories %}
+          <a href="?category={{ cat.slug|urlencode }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if sort %}&sort={{ sort|urlencode }}{% endif %}"
+             class="pill {% if active_category and active_category.id == cat.id %}is-active{% endif %}">
+            {{ cat.name }}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="catalog-toolbar">
+      <form method="get" class="catalog-form">
+        <div>
+          <label class="form-label" for="searchInput">Поиск по названию</label>
+          <input id="searchInput" type="text" name="q" value="{{ query }}" class="form-control"
+                 placeholder="Например: шырдак, калпак, комуз...">
+        </div>
+
+        <div>
+          <label class="form-label" for="categorySelect">Категория</label>
+          <select id="categorySelect" name="category" class="form-select">
+            <option value="">Все категории</option>
+            {% for cat in categories %}
+              <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>
+                {{ cat.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label" for="sortSelect">Сортировка</label>
+          <select id="sortSelect" name="sort" class="form-select">
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Сначала новые</option>
+            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Сначала дешевле</option>
+            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Сначала дороже</option>
+          </select>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn btn-primary">Применить</button>
+          {% if query or selected_category or sort != 'newest' %}
+            <a href="{% url 'marketplace:product_list' %}" class="btn btn-outline">Сбросить</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    {% if products %}
+      <div class="grid-3">
+        {% for product in products %}
+          {% include 'marketplace/_product_card.html' with product=product %}
+        {% endfor %}
+      </div>
+
+      {% if page_obj.has_other_pages %}
+        <nav class="pagination" aria-label="Навигация по страницам каталога">
+          {% if page_obj.has_previous %}
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query|urlencode }}&category={{ selected_category|urlencode }}&sort={{ sort|urlencode }}">
+              ← Назад
+            </a>
+          {% endif %}
+
+          {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+              <span class="page-link is-current">{{ num }}</span>
+            {% else %}
+              <a class="page-link" href="?page={{ num }}&q={{ query|urlencode }}&category={{ selected_category|urlencode }}&sort={{ sort|urlencode }}">
+                {{ num }}
+              </a>
+            {% endif %}
+          {% endfor %}
+
+          {% if page_obj.has_next %}
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query|urlencode }}&category={{ selected_category|urlencode }}&sort={{ sort|urlencode }}">
+              Вперёд →
+            </a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <h3 style="margin-bottom:8px;">Изделия не найдены</h3>
+        <p style="margin-bottom:16px;">Попробуйте изменить поисковый запрос или выбрать другую категорию.</p>
+        <a href="{% url 'marketplace:product_list' %}" class="btn btn-outline">Показать все товары</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

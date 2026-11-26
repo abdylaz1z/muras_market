@@ -1,0 +1,119 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Мурас Market — Кыргызское культурное наследие{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="ornament-strip"></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L16 8L22 12L16 16L12 22L8 16L2 12L8 8L12 2Z" stroke="#C7A66A" stroke-width="1.6"/>
+            <circle cx="12" cy="12" r="3" fill="#C7A66A"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Мурас Market</span>
+          <span class="brand-sub">Культурное наследие</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Меню">
+        ☰ Меню
+      </button>
+
+      <div class="nav-collapse" id="navCollapse">
+        <nav aria-label="Основная навигация" style="display:flex; align-items:center; gap:24px; flex-wrap:wrap;">
+          <ul class="nav-links">
+            <li><a href="/">Главная</a></li>
+            <li><a href="/products/">Каталог</a></li>
+            <li><a href="/artisans/">Мастера</a></li>
+            <li><a href="/heritage/">Библиотека</a></li>
+            <li><a href="/workshops/">Мастер-классы</a></li>
+            <li><a href="/orders/">Заказы</a></li>
+          </ul>
+          <div class="header-actions">
+            {% if user.is_authenticated %}
+              <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline btn-sm">
+                Кабинет ({{ user.username }})
+              </a>
+              <form action="{% url 'accounts:logout' %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-sm">Выйти</button>
+              </form>
+            {% else %}
+              <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm">Войти</a>
+              <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Регистрация</a>
+            {% endif %}
+          </div>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main">
+    {% if messages %}
+      <div class="container messages-stack">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3 style="color:#FFFDF8; font-size:1.6rem; margin-bottom:6px;">Мурас Market</h3>
+          <p class="footer-slogan">«Мурасты сактайбыз, келечекке өткөрөбүз»</p>
+          <p style="color:rgba(245,240,230,0.8); max-width:420px; font-size:0.92rem;">
+            Социальная платформа, объединяющая ремесленников Кыргызстана, ценителей ручной работы и молодёжь, изучающую национальные традиции.
+          </p>
+        </div>
+        <div>
+          <h4 style="color:#C7A66A; margin-bottom:12px;">Платформа</h4>
+          <ul style="list-style:none; padding:0; margin:0; display:grid; gap:8px; font-size:0.92rem;">
+            <li><a href="/products/">Каталог изделий</a></li>
+            <li><a href="/artisans/">Мастера регионов</a></li>
+            <li><a href="/heritage/">Культурная библиотека</a></li>
+            <li><a href="/workshops/">Мастер-классы</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="color:#C7A66A; margin-bottom:12px;">Участникам</h4>
+          <ul style="list-style:none; padding:0; margin:0; display:grid; gap:8px; font-size:0.92rem;">
+            <li><a href="{% url 'accounts:register' %}">Регистрация</a></li>
+            <li><a href="{% url 'accounts:login' %}">Авторизация</a></li>
+            <li><a href="{% url 'accounts:dashboard' %}">Личный кабинет</a></li>
+            {% if user.is_staff %}
+              <li><a href="/admin/">Администрирование</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© {% now "Y" %} Мурас Market. Все права защищены.</span>
+        <span>Сделано для сохранения ремёсел Кыргызстана</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

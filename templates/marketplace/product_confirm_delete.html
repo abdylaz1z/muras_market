@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление товара — Мурас Market{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container fade-in" style="max-width:560px;">
+    <div class="card">
+      <div class="card-body" style="padding:36px;">
+        <span class="section-kicker">Подтверждение действия</span>
+        <h1 style="font-size:2rem; margin-bottom:10px;">Удалить изделие?</h1>
+        <p style="color:var(--text-muted); margin-bottom:20px;">
+          Вы действительно хотите удалить товар <strong>«{{ product.title }}»</strong> ({{ product.price }} KGS)? Это действие нельзя отменить.
+        </p>
+        <form method="post" style="display:flex; gap:12px; flex-wrap:wrap;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Да, удалить товар</button>
+          <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline">Отмена</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

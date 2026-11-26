@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Авторизация — Мурас Market{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="auth-wrapper card fade-in" style="max-width:460px;">
+      <div class="card-body" style="padding:36px;">
+        <span class="section-kicker">Добро пожаловать</span>
+        <h1 style="font-size:2.1rem; margin-bottom:8px;">Вход в аккаунт</h1>
+        <p style="color:var(--text-muted); margin-bottom:24px;">
+          Авторизуйтесь для доступа к заказам, избранным мастерским и личному кабинету.
+        </p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-error" style="margin-bottom:16px;">
+              {{ form.non_field_errors }}
+            </div>
+          {% endif %}
+
+          <div class="form-group">
+            <label class="form-label" for="{{ form.username.id_for_label }}">Логин</label>
+            {{ form.username }}
+            {% if form.username.errors %}<div class="form-error">{{ form.username.errors }}</div>{% endif %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="{{ form.password.id_for_label }}">Пароль</label>
+            {{ form.password }}
+            {% if form.password.errors %}<div class="form-error">{{ form.password.errors }}</div>{% endif %}
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">
+            Войти
+          </button>
+        </form>
+
+        <p style="text-align:center; margin-top:20px; font-size:0.92rem; color:var(--text-muted);">
+          Нет аккаунта? <a href="{% url 'accounts:register' %}" style="font-weight:600;">Зарегистрироваться</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }} — Мурас Market{% endblock %}
+
+{% block content %}
+<section class="section">
+  <article class="container content-reading fade-in">
+    <a class="btn btn-outline btn-sm" href="{% url 'heritage:article_list' %}">← К библиотеке</a>
+    <p class="section-kicker" style="margin-top:28px;">{{ article.topic }}</p>
+    <h1 class="section-title">{{ article.title }}</h1>
+    {% if article.image %}<img class="reading-image" src="{{ article.image.url }}" alt="{{ article.title }}">{% endif %}
+    {% if article.summary %}<p class="reading-summary">{{ article.summary }}</p>{% endif %}
+    <div class="reading-content">{{ article.content|linebreaks }}</div>
+  </article>
+</section>
+{% endblock %}

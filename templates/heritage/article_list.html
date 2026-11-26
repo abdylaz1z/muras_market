@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Культурная библиотека — Мурас Market{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Истории и знания</span>
+        <h1 class="section-title">Культурная библиотека</h1>
+        <p style="color:var(--text-muted); margin:0;">Ремёсла, орнаменты и традиции Кыргызстана.</p>
+      </div>
+    </div>
+
+    <form method="get" class="catalog-toolbar" style="margin-bottom:28px;">
+      <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Поиск по статьям" aria-label="Поиск по статьям">
+      <select class="form-select" name="topic" aria-label="Тема статьи">
+        <option value="">Все темы</option>
+        {% for item in topics %}<option value="{{ item }}" {% if topic == item %}selected{% endif %}>{{ item }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-primary" type="submit">Найти</button>
+      {% if query or topic %}<a class="btn btn-outline" href="{% url 'heritage:article_list' %}">Сбросить</a>{% endif %}
+    </form>
+
+    {% if articles %}
+      <div class="grid-3">
+        {% for article in articles %}
+          <article class="card card-hover fade-in">
+            <a href="{% url 'heritage:article_detail' article.pk %}" class="card-media">
+              {% if article.image %}<img src="{{ article.image.url }}" alt="{{ article.title }}">
+              {% else %}<div class="media-placeholder"><span>{{ article.topic }}</span></div>{% endif %}
+              <span class="card-tag">{{ article.topic }}</span>
+            </a>
+            <div class="card-body">
+              <h2 style="font-size:1.4rem; margin-bottom:8px;"><a href="{% url 'heritage:article_detail' article.pk %}">{{ article.title }}</a></h2>
+              <p style="color:var(--text-muted);">{{ article.summary|default:article.content|truncatewords:24 }}</p>
+              <a class="btn btn-outline btn-sm" href="{% url 'heritage:article_detail' article.pk %}">Читать статью</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+      {% if page_obj.has_other_pages %}
+        <nav class="pagination" aria-label="Страницы">
+          {% if page_obj.has_previous %}<a class="btn btn-outline btn-sm" href="?q={{ query|urlencode }}&topic={{ topic|urlencode }}&page={{ page_obj.previous_page_number }}">Назад</a>{% endif %}
+          <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}<a class="btn btn-outline btn-sm" href="?q={{ query|urlencode }}&topic={{ topic|urlencode }}&page={{ page_obj.next_page_number }}">Далее</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">По вашему запросу статей не найдено.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

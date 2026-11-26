@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile.get_display_name }} — Мастер Мурас Market{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container fade-in">
+    <nav class="breadcrumb" aria-label="Хлебные крошки">
+      <a href="/">Главная</a>
+      <span>/</span>
+      <a href="{% url 'accounts:artisan_list' %}">Мастера</a>
+      <span>/</span>
+      <span>{{ profile.get_display_name }}</span>
+    </nav>
+
+    <div class="card artisan-hero-card">
+      <div class="artisan-avatar">
+        {% if profile.photo %}
+          <img src="{{ profile.photo.url }}" alt="{{ profile.get_display_name }}">
+        {% else %}
+          <div class="media-placeholder">
+            <span style="font-family:'Cormorant Garamond',serif; font-size:3rem; font-weight:700;">
+              {{ profile.get_display_name|slice:":1" }}
+            </span>
+          </div>
+        {% endif %}
+      </div>
+
+      <div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+          {% if profile.is_verified %}
+            <span class="badge badge-verified">✓ Подтверждённый мастер</span>
+          {% else %}
+            <span class="badge badge-pending">На проверке</span>
+          {% endif %}
+          <span class="badge" style="background:var(--bg-beige); color:var(--green-deep);">
+            Регион: {{ profile.region }}
+          </span>
+          <span class="badge" style="background:var(--bg-beige); color:var(--green-deep);">
+            Опыт: {{ profile.experience_years }} лет
+          </span>
+        </div>
+
+        <h1 style="font-size:clamp(2rem, 3.5vw, 2.8rem); margin-bottom:6px;">
+          {{ profile.get_display_name }}
+        </h1>
+        <p style="color:var(--gold); font-weight:600; font-size:1.05rem; margin-bottom:14px;">
+          {{ profile.specialization }}
+        </p>
+        <p style="color:var(--text-main); margin-bottom:16px;">
+          {{ profile.bio|default:"Мастер сохраняет и передаёт традиционные техники кыргызских ремёсел."|linebreaksbr }}
+        </p>
+        {% if profile.phone %}
+          <p style="font-size:0.92rem; color:var(--text-muted); margin:0;">
+            Контакт мастерской: <strong>{{ profile.phone }}</strong>
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="ornament-divider" style="margin:40px 0 32px;"></div>
+
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Работы автора</span>
+        <h2 class="section-title">Изделия мастера ({{ products|length }})</h2>
+      </div>
+      <a href="/products/" class="btn btn-outline btn-sm">Весь каталог</a>
+    </div>
+
+    {% if products %}
+      <div class="grid-3">
+        {% for product in products %}
+          {% include 'marketplace/_product_card.html' with product=product %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        У этого мастера пока нет опубликованных изделий.
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

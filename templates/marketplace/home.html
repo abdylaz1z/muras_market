@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+
+{% block title %}Мурас Market — Кыргызское культурное наследие и изделия мастеров{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="fade-in">
+      <span class="hero-kicker">Социальная платформа культурного наследия</span>
+      <h1>Мурас Market</h1>
+      <p class="hero-slogan">«Мурасты сактайбыз, келечекке өткөрөбүз»</p>
+      <p class="hero-desc">
+        Прямая связь с мастерами Кыргызстана: аутентичные шырдаки, ак калпаки, резьба по дереву и ювелирные изделия с историей, а также культурная библиотека и живые мастер-классы для молодёжи.
+      </p>
+      <div class="hero-actions">
+        <a href="{% url 'marketplace:product_list' %}" class="btn btn-gold">Перейти в каталог</a>
+        <a href="/heritage/" class="btn btn-outline" style="border-color:rgba(255,253,248,0.45); color:var(--bg-cream);">
+          Культурная библиотека
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-panel fade-in">
+      <p style="color:var(--gold-light); font-size:0.85rem; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:14px;">
+        Живое наследие в цифрах
+      </p>
+      <div class="hero-metrics">
+        <div class="hero-metric">
+          <strong>{{ stats.products_count }}</strong>
+          <span>Изделий ручной работы</span>
+        </div>
+        <div class="hero-metric">
+          <strong>{{ stats.artisans_count }}</strong>
+          <span>Подтверждённых мастеров</span>
+        </div>
+        <div class="hero-metric">
+          <strong>{{ stats.articles_count }}</strong>
+          <span>Статей о традициях</span>
+        </div>
+        <div class="hero-metric">
+          <strong>{{ stats.workshops_count }}</strong>
+          <span>Открытых мастер-классов</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="ornament-divider" aria-hidden="true"></div>
+</div>
+
+<!-- Popular Products -->
+<section class="section" style="padding-top:24px;">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Ручная работа</span>
+        <h2 class="section-title">Популярные изделия</h2>
+      </div>
+      <a href="{% url 'marketplace:product_list' %}" class="btn btn-outline btn-sm">Весь каталог →</a>
+    </div>
+
+    {% if featured_products %}
+      <div class="grid-4">
+        {% for product in featured_products %}
+          {% include 'marketplace/_product_card.html' with product=product %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        В каталоге пока нет опубликованных изделий. Подтверждённые мастера скоро добавят свои работы.
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Verified Artisans -->
+<section class="section section-beige">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Хранители ремёсел</span>
+        <h2 class="section-title">Мастера Кыргызстана</h2>
+      </div>
+      <a href="/artisans/" class="btn btn-outline btn-sm">Все мастера →</a>
+    </div>
+
+    {% if artisans %}
+      <div class="grid-4">
+        {% for artisan in artisans %}
+          <article class="card card-hover fade-in">
+            <a href="/artisans/{{ artisan.id }}/" class="card-media">
+              {% if artisan.photo %}
+                <img src="{{ artisan.photo.url }}" alt="{{ artisan.get_display_name }}">
+              {% else %}
+                <div class="media-placeholder">
+                  <span style="font-family:'Cormorant Garamond',serif; font-size:2rem; font-weight:700;">
+                    {{ artisan.get_display_name|slice:":1" }}
+                  </span>
+                  <span style="font-size:0.84rem;">{{ artisan.region }}</span>
+                </div>
+              {% endif %}
+              <span class="card-tag">{{ artisan.region }}</span>
+            </a>
+            <div class="card-body">
+              <h3 style="font-size:1.3rem; margin-bottom:4px;">
+                <a href="/artisans/{{ artisan.id }}/">{{ artisan.get_display_name }}</a>
+              </h3>
+              <p style="color:var(--gold); font-weight:600; font-size:0.86rem; margin-bottom:8px;">
+                {{ artisan.specialization }}
+              </p>
+              <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:14px;">
+                {{ artisan.bio|truncatewords:14 }}
+              </p>
+              <a href="/artisans/{{ artisan.id }}/" class="btn btn-outline btn-sm" style="width:100%;">Профиль мастера</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        Подтверждённые мастера появятся здесь после проверки администратором.
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Kyrgyz Traditions & Cultural Library -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Культурная память</span>
+        <h2 class="section-title">О кыргызских традициях</h2>
+      </div>
+      <a href="/heritage/" class="btn btn-outline btn-sm">Открыть библиотеку →</a>
+    </div>
+
+    <div class="card" style="background:linear-gradient(135deg, #173C32 0%, #265347 100%); color:var(--bg-cream); margin-bottom:28px;">
+      <div class="card-body heritage-banner">
+        <div>
+          <h3 style="color:var(--gold); font-size:1.85rem; margin-bottom:10px;">
+            Символы, зашифрованные в войлоке и дереве
+          </h3>
+          <p style="color:rgba(245,240,230,0.9); margin-bottom:0;">
+            Каждый орнамент на шырдаке, форма белого ак калпака и узор на серебре хранят мировоззрение кочевой цивилизации. В нашей библиотеке вы узнаете смысл традиционных мотивов и технологию их создания.
+          </p>
+        </div>
+        <div class="heritage-banner-cta">
+          <a href="/heritage/" class="btn btn-gold">Читать статьи о наследии</a>
+        </div>
+      </div>
+    </div>
+
+    {% if articles %}
+      <div class="grid-3">
+        {% for article in articles %}
+          <article class="card card-hover fade-in">
+            <a href="/heritage/{{ article.id }}/" class="card-media">
+              {% if article.image %}
+                <img src="{{ article.image.url }}" alt="{{ article.title }}">
+              {% else %}
+                <div class="media-placeholder">
+                  <span style="font-weight:700;">{{ article.topic }}</span>
+                </div>
+              {% endif %}
+              <span class="card-tag">{{ article.topic }}</span>
+            </a>
+            <div class="card-body">
+              <h3 style="font-size:1.35rem; margin-bottom:8px;">
+                <a href="/heritage/{{ article.id }}/">{{ article.title }}</a>
+              </h3>
+              <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+                {{ article.summary|default:article.content|truncatewords:18 }}
+              </p>
+              <a href="/heritage/{{ article.id }}/" class="btn btn-outline btn-sm">Читать статью</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        Статьи культурной библиотеки скоро будут добавлены.
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Popular Workshops -->
+<section class="section section-beige">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Передача навыков</span>
+        <h2 class="section-title">Популярные мастер-классы</h2>
+      </div>
+      <a href="/workshops/" class="btn btn-outline btn-sm">Все занятия →</a>
+    </div>
+
+    {% if workshops %}
+      <div class="grid-3">
+        {% for workshop in workshops %}
+          <article class="card card-hover fade-in">
+            <div class="card-media">
+              {% if workshop.image %}
+                <img src="{{ workshop.image.url }}" alt="{{ workshop.title }}">
+              {% else %}
+                <div class="media-placeholder">
+                  <span style="font-weight:700;">Мастер-класс</span>
+                  <span style="font-size:0.84rem;">{{ workshop.date|date:"d.m.Y" }}</span>
+                </div>
+              {% endif %}
+              <span class="card-tag">{{ workshop.date|date:"d.m.Y H:i" }}</span>
+            </div>
+            <div class="card-body">
+              <div class="product-meta">Ведущий: {{ workshop.instructor_name }}</div>
+              <h3 style="font-size:1.35rem; margin-bottom:8px;">{{ workshop.title }}</h3>
+              <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:12px;">
+                {{ workshop.description|truncatewords:16 }}
+              </p>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid var(--border-soft);">
+                <span style="font-weight:700; color:var(--green-deep);">
+                  {% if workshop.price > 0 %}{{ workshop.price }} KGS{% else %}Бесплатно{% endif %}
+                </span>
+                <a href="{% url 'heritage:workshop_detail' workshop.pk %}" class="btn btn-primary btn-sm">Записаться</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        Ближайшие мастер-классы скоро появятся в расписании.
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
